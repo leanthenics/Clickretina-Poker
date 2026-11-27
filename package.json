@@ -1,0 +1,10 @@
+{
+  "name": "clickretina-poker",
+  "version": "1.0.0",
+  "description": "CLICKRETINA Poker — multiplayer poker rooms (Hold'em, PLO, Omaha Hi-Lo, Short Deck). Powered by LAUNCHIGO.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}
