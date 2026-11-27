@@ -60,7 +60,8 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600;lett
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)}.chk input{width:22px;min-height:22px;accent-color:var(--c)}
 .status{font-size:14px;color:var(--mute);margin-top:12px;display:flex;gap:8px;align-items:flex-start}
 .status i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px;background:#888}
-.status.ok i{background:#3dffa2;box-shadow:0 0 10px #3dffa2}.status.bad i{background:#ff6b6b}
+.status.ok i{background:#3dffa2;box-shadow:0 0 10px #3dffa2}.status.bad i{background:#ff6b6b}.status.wait i{background:var(--g);box-shadow:0 0 10px var(--g);animation:blink 1s ease-in-out infinite}.status.wait span b{color:var(--g)}
+@keyframes blink{50%{opacity:.25}}
 .code-in{font:800 28px Orbitron;letter-spacing:8px;text-transform:uppercase;text-align:center}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .powered{margin-top:14px;font-size:13px;letter-spacing:2px;color:var(--mute);text-align:center;text-transform:uppercase}.powered b{font-family:Orbitron;color:var(--g);letter-spacing:3px}
@@ -405,17 +406,25 @@ sndBtns();
 /* ================= NETWORK ================= */
 const canNet=/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname);
 function netStatus(ok,txt){const e=$('#netst');e.className='status '+(ok?'ok':'bad');e.querySelector('span').textContent=txt}
+/* free servers sleep when nobody plays — show a wake-up countdown while it boots */
+let wakeT0=0,wakeTimer=null;
+function startWake(){if(wakeTimer||!canNet)return;wakeT0=Date.now();try{fetch('/health',{cache:'no-store'}).catch(()=>{})}catch(e){}
+ const tick=()=>{if(wsOK){stopWake();return}const sec=Math.round((Date.now()-wakeT0)/1000),e=$('#netst');e.className='status wait';
+  e.querySelector('span').innerHTML=sec<4?'Server se connect ho rahe hain…':`Server jag raha hai… <b>${sec}s</b> — free server so jaata hai, pehli baar ~50 sec lagte hain. Tab tak naam bhar lo, room button daba do — server jagte hi room ban jayega.`};
+ tick();wakeTimer=setInterval(tick,1000)}
+function stopWake(){clearInterval(wakeTimer);wakeTimer=null}
 function connect(){
  if(!canNet){netStatus(false,'Online rooms ke liye ye page apne server se khulna chahiye (README dekho). Practice mode abhi chalega.');return}
  try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){netStatus(false,'Server se connect nahi hua');return}
+ startWake();
  ws.onopen=()=>{back=600;ws.send(JSON.stringify({t:'hello',token,name:myName()}))};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(er){return}onMsg(m)};
- ws.onclose=()=>{const was=wsOK;wsOK=false;if(mode==='online'){if(was)toast('Connection gaya — reconnect ho raha hai…')}else netStatus(false,'Server se connection nahi — retry ho raha hai…');setTimeout(connect,back=Math.min(back*1.7,8000))};
+ ws.onclose=()=>{const was=wsOK;wsOK=false;if(mode==='online'){if(was)toast('Connection gaya — reconnect ho raha hai…')}setTimeout(connect,back=Math.min(back*1.7,5000))};
 }
 function wsend(m){if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))}
 function send(m){if(mode==='local'){local.room.handle(me,m);lflush();return}wsend(m)}
 function onMsg(m){
- if(m.t==='hello'){me=m.pid;wsOK=true;netStatus(true,'Server online — room banao ya code se join karo');
+ if(m.t==='hello'){me=m.pid;wsOK=true;stopWake();netStatus(true,'Server online — room banao ya code se join karo');
   if(mode==='online'&&code)wsend({t:'join',code});else if(want){wsend(want);want=null}return}
  if(m.t==='joined'){code=m.code;if(mode!=='online'){mode='online';enter()}$('#clist').innerHTML='';(m.chat||[]).forEach(c=>addChat(c,true));try{history.replaceState(null,'','?room='+code)}catch(e){}ls.set('cr_last',code);return}
  if(m.t==='state'){const prev=S;S=m.s;skew=Date.now()-S.now;if(mode)render(prev);return}
@@ -443,10 +452,10 @@ $('#b-practice').onclick=()=>{
  room.handle(me,{t:'sit',seat:0,amt:cfg.max});for(let i=1;i<cfg.seats;i++)room.handle(me,{t:'bot',seat:i});room.handle(me,{t:'deal'});
  $('#clist').innerHTML='';addChat({pid:'sys',name:'',text:'Practice table — bots ke saath. Chat aur throw yahan bhi try kar sakte ho.',sys:1},true);enter();lflush();
 };
-$('#b-create').onclick=()=>{if(!needName())return;if(!wsOK)return toast(canNet?'Server se connect ho rahe hain, 2 second ruko…':'Online ke liye game ko server pe chalana hoga — README dekho');mode='online-pending';wsend({t:'create',cfg:readCfg()});mode=null;want=null};
+$('#b-create').onclick=()=>{if(!needName())return;if(!canNet)return toast('Online ke liye game ko server pe chalana hoga — README dekho');if(!wsOK){want={t:'create',cfg:readCfg()};return toast('Server jagte hi aapka room apne aap ban jayega…')}want=null;wsend({t:'create',cfg:readCfg()})};
 $('#b-join').onclick=()=>doJoin($('#f-code').value);
 $('#f-code').onkeydown=e=>{if(e.key==='Enter')doJoin($('#f-code').value)};
-function doJoin(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5)return toast('5 letter ka code daalo');if(!needName())return;if(!wsOK){want={t:'join',code:c};return toast('Connect ho rahe hain…')}wsend({t:'join',code:c})}
+function doJoin(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5)return toast('5 letter ka code daalo');if(!needName())return;if(!wsOK){want={t:'join',code:c};return toast('Server jagte hi aap room mein pahunch jaoge…')}wsend({t:'join',code:c})}
 
 /* ================= SCREENS ================= */
 function enter(){$('#lobby').hidden=true;$('#game').hidden=false;document.body.classList.add('ingame');$('#bg b').style.opacity=.35;

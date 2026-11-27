@@ -36,6 +36,16 @@ Same Wi-Fi wale friends: `http://<aapke-laptop-ka-IP>:3000`
 > Server restart / naya deploy hone pe chalte rooms reset ho jaate hain (ledger bhi) — game khatam karke deploy karo.
 > Paid "Starter" plan pe server hamesha jaga rehta hai.
 
+### Server ko jaga ke rakho (cron-job.org — free)
+Free Render server 15 min khali rehne pe so jaata hai. Use jagaaye rakhne ke liye:
+1. **https://cron-job.org** pe free account banao.
+2. **Create cronjob** → URL: `https://<aapka-app>.onrender.com/health`
+3. Schedule: **Every 10 minutes** → Save.
+
+Render har mahine 750 free ghante deta hai — ek server poore mahine chale toh bhi 744 ghante hi lagte hain.
+(Render isse officially pasand nahi karta; agar kabhi dikkat aaye toh Starter plan $7/month lo.)
+Agar server so bhi gaya ho, game khulte hi "Server jag raha hai… Xs" dikhata hai aur jagte hi room apne aap ban/join ho jaata hai.
+
 **Apna domain** (e.g. `poker.launchigo.com`): Render → Settings → Custom Domains.
 
 ## 3. Doosre options
