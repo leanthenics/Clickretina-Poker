@@ -16,8 +16,10 @@
 :root{color-scheme:dark;--bg:#05060f;--c:#29e7ff;--m:#ff3dbb;--g:#ffcb52;--ink:#eef2ff;--mute:#93a0c4;--glass:rgba(14,18,42,.7);--line:rgba(140,170,255,.2);--cw:clamp(24px,min(5.4vh,3.4vw),56px);--top:50px;--bar:66px}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Rajdhani,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+html{height:100dvh}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Rajdhani,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:fixed;inset:0;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:12px;min-height:42px;padding:0 16px;font-weight:700;letter-spacing:.3px;background:linear-gradient(180deg,#232a4d,#161b35);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 rgba(0,0,0,.45);transition:filter .15s,translate .1s}
 button:hover{filter:brightness(1.2)}button:active{translate:0 2px}
@@ -42,12 +44,15 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600;lett
 @keyframes grid{to{background-position:0 60px}}
 
 /* LOBBY */
-#lobby{position:relative;height:100%;overflow:auto}
-.lob{max-width:1200px;margin:0 auto;padding:clamp(16px,3.5vw,44px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,4vw,56px);align-items:center;min-height:100%}
+#lobby{position:fixed;inset:0;overflow:hidden;transition:opacity .35s,transform .35s}
+#lobby.leave,#game.enter{opacity:0;transform:scale(.97)}
+#game{transition:opacity .4s,transform .4s}
+.lob{max-width:1200px;height:100%;margin:0 auto;padding:max(12px,min(3.5vw,4vh)) clamp(14px,3.5vw,44px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,4vw,56px);align-items:center}
+.lob>.panel{max-height:100%;overflow:auto;scrollbar-width:none}.lob>.panel::-webkit-scrollbar{display:none}
 .logo{font:900 clamp(28px,4.3vw,56px)/.95 Orbitron;letter-spacing:1px;margin:0;background:linear-gradient(92deg,#7ff6ff 0,#29e7ff 30%,#ff3dbb 70%,#ffcb52 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(41,231,255,.45))}
 .logo2{font:800 clamp(18px,2.6vw,28px) Orbitron;letter-spacing:clamp(8px,1.6vw,18px);color:var(--g);margin:8px 0 14px;text-shadow:0 0 16px rgba(255,203,82,.6)}
 .hero p{color:#c3cbe6;margin:0 0 16px;max-width:46ch;font-size:17px}
-.show{position:relative;height:clamp(150px,28vh,250px);margin:6px 0 18px}
+.show{position:relative;height:clamp(90px,24vh,240px);margin:4px 0 14px}
 .show .card{position:absolute;--cw:clamp(56px,7.5vw,88px);box-shadow:0 0 0 1px rgba(255,255,255,.4),0 18px 36px rgba(0,0,0,.6),0 0 30px rgba(41,231,255,.25);animation:float 5s ease-in-out infinite alternate}
 @keyframes float{to{translate:0 -12px}}
 .show .chipb{position:absolute;width:clamp(44px,6vw,70px);aspect-ratio:1;border-radius:50%;animation:float 4s ease-in-out infinite alternate-reverse}
@@ -65,6 +70,34 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600;lett
 .code-in{font:800 28px Orbitron;letter-spacing:8px;text-transform:uppercase;text-align:center}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .powered{margin-top:14px;font-size:13px;letter-spacing:2px;color:var(--mute);text-align:center;text-transform:uppercase}.powered b{font-family:Orbitron;color:var(--g);letter-spacing:3px}
+
+details.more{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.2)}
+details.more summary{cursor:pointer;list-style:none;padding:9px 12px;font-weight:700;color:var(--c);display:flex;justify-content:space-between;gap:8px}
+details.more summary::-webkit-details-marker{display:none}details.more summary::after{content:"+";font-size:18px;line-height:1}details.more[open] summary::after{content:"−"}
+details.more summary small{color:var(--mute);font-weight:600;margin-left:auto}details.more .grid{padding:0 12px 12px}
+@media (max-height:760px){.hero p{font-size:15px;margin-bottom:8px}.panel{padding:14px 16px}.tabs{margin-bottom:10px}.grid{gap:8px}input,select{min-height:40px}button{min-height:40px}.powered{margin-top:8px}.status{margin-top:8px}}
+@media (max-height:620px){.vlist{display:none}.hero p{display:none}}
+@media (max-height:500px){.show{display:none}.logo2{margin:4px 0 0}.hero{align-self:center}label{font-size:12px;gap:2px}.status{font-size:13px;margin-top:6px}
+ .lob{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);padding:8px 14px}.panel{padding:10px 14px}.tabs{margin-bottom:6px;padding:3px}.tabs button{min-height:34px}
+ .panel>label{margin-bottom:6px!important}#t-create>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}#t-create>.grid .full{grid-column:auto}
+ input,select{min-height:36px}button{min-height:38px}details.more{margin-top:6px}details.more summary{padding:6px 10px}.row{margin-top:8px!important}.powered{margin-top:4px;font-size:11px}.code-in{font-size:22px}#b-join{margin-top:8px!important}}
+@media (max-width:760px) and (orientation:portrait){.lob{grid-template-columns:minmax(0,1fr);align-content:center}.hero{text-align:center}.hero p,.show,.vlist{display:none}.logo2{margin:4px 0 0}}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(22,26,66,.97),rgba(3,4,12,.99));transition:opacity .4s}
+#loader.out{opacity:0;pointer-events:none}
+.ld{display:grid;justify-items:center;gap:12px;text-align:center;padding:20px;perspective:400px}
+.ldchip{width:clamp(56px,12vh,86px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffcb52 0 34%,#fff 35% 40%,#ffcb52 41% 60%,transparent 61%),repeating-conic-gradient(#e0263a 0 22deg,#f4efe3 22deg 38deg);box-shadow:0 0 40px rgba(255,203,82,.5),0 0 80px rgba(41,231,255,.25);animation:coin 1.2s linear infinite}
+@keyframes coin{to{transform:rotateY(360deg)}}
+.ldlogo{font:900 clamp(20px,4vw,34px) Orbitron;letter-spacing:3px;background:linear-gradient(92deg,#29e7ff,#ff3dbb,#ffcb52);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ldtxt{font:700 clamp(16px,2.6vh,20px) Rajdhani;color:#fff;min-height:1.3em}
+.ldbar{width:min(320px,70vw);height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.ldbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#29e7ff,#ff3dbb,#ffcb52);border-radius:6px;transition:width .5s ease}
+.ldbar.ind i{width:30%;animation:ind 1.1s ease-in-out infinite}
+@keyframes ind{from{transform:translateX(-110%)}to{transform:translateX(350%)}}
+.ldsub{font-size:14px;color:var(--mute);max-width:42ch;min-height:1.2em}
+.ldsub b{color:var(--g)}
+body.ingame #bg i{animation-play-state:paused}
 
 /* TABLE */
 #game{position:fixed;inset:0;overflow:hidden}
@@ -235,12 +268,13 @@ th{font-weight:700;color:var(--mute);font-size:13px}
 @media (max-height:460px){:root{--top:42px;--bar:56px}.ib{min-height:32px;width:34px}#bar button{min-height:42px}#amt{min-height:42px}.tag{font-size:11px}.tbl{top:13%;bottom:13%}#center{top:43%;gap:3px}
  #spot .five{--cw:30px;gap:3px}#spot .why span,#spot .why br{display:none}#spot .win{padding:5px 10px 7px}#spot .hd{margin:0 0 3px}#spot .five small{font-size:9px}}
 @media (max-width:860px){.pre button:nth-child(2),.pre button:nth-child(3){display:none}#rng{display:none}.hide-s{display:none!important}}
-@media (max-width:760px){.lob{grid-template-columns:minmax(0,1fr)}.show{height:150px}}
+@media (max-width:760px) and (orientation:portrait){.lob{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head>
 <body>
 <div id="bg"><i></i><i></i><i></i><b></b></div>
+<div id="loader" role="status" aria-live="polite"><div class="ld"><div class="ldchip"></div><div class="ldlogo">CLICKRETINA</div><div class="ldtxt" id="ldtxt">Table saja rahe hain…</div><div class="ldbar ind" id="ldbar"><i id="ldfill"></i></div><div class="ldsub" id="ldsub">Powered by LAUNCHIGO</div><button class="ghost" id="ldcancel" hidden>Cancel</button></div></div>
 <div id="rot"><div>
 <svg viewBox="0 0 100 100" fill="none" stroke="#29e7ff" stroke-width="4" stroke-linecap="round"><rect x="32" y="14" width="36" height="62" rx="6"/><path d="M20 84a40 40 0 0 0 60 0"/><path d="M74 78l6 6 6-8"/></svg>
 <h2 style="font:800 22px Orbitron;margin:0">Phone ko landscape mein ghumao</h2>
@@ -264,14 +298,17 @@ th{font-weight:700;color:var(--mute);font-size:13px}
     <div class="grid">
      <label class="full">Game<select id="f-v"></select></label>
      <label>Table size<select id="f-seats"><option value="6">6-max</option><option value="8">8-max</option><option value="2">Heads-up (2)</option></select></label>
-     <label>Action timer (sec)<input id="f-timer" type="number" inputmode="numeric" value="30" min="0"></label>
+     <label>Blinds<select id="f-bl"><option value="1,2">1 / 2</option><option value="5,10" selected>5 / 10</option><option value="10,20">10 / 20</option><option value="25,50">25 / 50</option><option value="50,100">50 / 100</option><option value="100,200">100 / 200</option></select></label>
+    </div>
+    <details class="more" id="more"><summary>More settings <small id="moresum"></small></summary><div class="grid">
      <label>Small blind<input id="f-sb" type="number" inputmode="numeric" value="5" min="1"></label>
      <label>Big blind<input id="f-bb" type="number" inputmode="numeric" value="10" min="1"></label>
      <label>Min buy-in<input id="f-min" type="number" inputmode="numeric" value="400" min="1"></label>
      <label>Max buy-in<input id="f-max" type="number" inputmode="numeric" value="2000" min="1"></label>
-     <label class="chk full"><input type="checkbox" id="f-mix"> Mixed game — har round game badlega</label>
-    </div>
-    <div class="row" style="margin-top:16px"><button class="pri" id="b-create" style="flex:1">Online room banao</button><button class="ghost" id="b-practice" style="flex:1">Bots ke saath practice</button></div>
+     <label>Action timer (sec)<input id="f-timer" type="number" inputmode="numeric" value="30" min="0"></label>
+     <label class="chk" style="align-self:end"><input type="checkbox" id="f-mix"> Mixed game</label>
+    </div></details>
+    <div class="row" style="margin-top:12px"><button class="pri" id="b-create" style="flex:1">Online room banao</button><button class="ghost" id="b-practice" style="flex:1">Bots ke saath practice</button></div>
    </div>
    <div id="t-join" hidden>
     <label>Room code<input id="f-code" class="code-in" maxlength="5" autocomplete="off" placeholder="ABCDE"></label>
@@ -333,6 +370,11 @@ let S=null,mode=null,me=null,code=null,ws=null,wsOK=false,want=null,back=600,unr
 let prevHand=-1,prevBoard=0,flipDone=-1,spotFor='',local=null;
 let token=ls.get('cr_token');if(!token||token.length<16){const a=new Uint8Array(16);crypto.getRandomValues(a);token=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');ls.set('cr_token',token)}
 
+/* loader */
+let ldOn=true,ldKind='boot';
+function showLoader(txt,sub,kind,cancel){ldOn=true;ldKind=kind||'';const L=$('#loader');L.classList.remove('out');L.hidden=false;$('#ldtxt').textContent=txt;$('#ldsub').innerHTML=sub||'';$('#ldbar').classList.add('ind');$('#ldfill').style.width='';$('#ldcancel').hidden=!cancel}
+function setLoader(txt,sub,pct){if(!ldOn)return;if(txt)$('#ldtxt').textContent=txt;if(sub!=null)$('#ldsub').innerHTML=sub;if(pct!=null){$('#ldbar').classList.remove('ind');$('#ldfill').style.width=Math.min(100,pct)+'%'}}
+function hideLoader(delay=0){setTimeout(()=>{ldOn=false;ldKind='';$('#loader').classList.add('out')},delay)}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
 function myName(){return E.cleanName($('#f-name').value||ls.get('cr_name')||'Player')}
 function cardHTML(c,cls='',st=''){if(c===null||c===undefined)return`<div class="card back ${cls}" ${st}></div>`;c=c|0;const r='23456789TJQKA'[c>>2]||'?',s=c&3,S_='♠♥♦♣'[s];return`<div class="card ${s===1||s===2?'red':''} ${cls}" ${st}><span class="r">${r==='T'?'10':r}<i>${S_}</i></span><span class="s">${S_}</span></div>`}
@@ -410,6 +452,7 @@ function netStatus(ok,txt){const e=$('#netst');e.className='status '+(ok?'ok':'b
 let wakeT0=0,wakeTimer=null;
 function startWake(){if(wakeTimer||!canNet)return;wakeT0=Date.now();try{fetch('/health',{cache:'no-store'}).catch(()=>{})}catch(e){}
  const tick=()=>{if(wsOK){stopWake();return}const sec=Math.round((Date.now()-wakeT0)/1000),e=$('#netst');e.className='status wait';
+  if(ldOn&&(ldKind==='create'||ldKind==='join'))setLoader('Server jaga rahe hain…',`Free server so gaya tha — <b>${sec}s</b> / ~50s. Jagte hi aapka room taiyaar.`,Math.min(90,10+sec*1.6));
   e.querySelector('span').innerHTML=sec<4?'Server se connect ho rahe hain…':`Server jag raha hai… <b>${sec}s</b> — free server so jaata hai, pehli baar ~50 sec lagte hain. Tab tak naam bhar lo, room button daba do — server jagte hi room ban jayega.`};
  tick();wakeTimer=setInterval(tick,1000)}
 function stopWake(){clearInterval(wakeTimer);wakeTimer=null}
@@ -419,18 +462,18 @@ function connect(){
  startWake();
  ws.onopen=()=>{back=600;ws.send(JSON.stringify({t:'hello',token,name:myName()}))};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(er){return}onMsg(m)};
- ws.onclose=()=>{const was=wsOK;wsOK=false;if(mode==='online'){if(was)toast('Connection gaya — reconnect ho raha hai…')}setTimeout(connect,back=Math.min(back*1.7,5000))};
+ ws.onclose=()=>{const was=wsOK;wsOK=false;if(mode==='online'&&was){clearTimeout(window._reT);window._reT=setTimeout(()=>{if(!wsOK&&mode==='online')showLoader('Reconnect ho raha hai…','Internet check karo — aapki seat safe hai.','re')},1500)}setTimeout(connect,back=Math.min(back*1.7,5000))};
 }
 function wsend(m){if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))}
 function send(m){if(mode==='local'){local.room.handle(me,m);lflush();return}wsend(m)}
 function onMsg(m){
- if(m.t==='hello'){me=m.pid;wsOK=true;stopWake();netStatus(true,'Server online — room banao ya code se join karo');
+ if(m.t==='hello'){me=m.pid;wsOK=true;stopWake();if(ldOn&&ldKind==='re'){hideLoader(200)}if(ldOn&&(ldKind==='create'||ldKind==='join'))setLoader(ldKind==='create'?'Room bana rahe hain…':'Room dhoondh rahe hain…','',95);netStatus(true,'Server online — room banao ya code se join karo');
   if(mode==='online'&&code)wsend({t:'join',code});else if(want){wsend(want);want=null}return}
- if(m.t==='joined'){code=m.code;if(mode!=='online'){mode='online';enter()}$('#clist').innerHTML='';(m.chat||[]).forEach(c=>addChat(c,true));try{history.replaceState(null,'','?room='+code)}catch(e){}ls.set('cr_last',code);return}
+ if(m.t==='joined'){code=m.code;if(ldOn&&ldKind!=='boot'){setLoader('Table pe le ja rahe hain…','',100);hideLoader(450)}if(mode!=='online'){mode='online';enter()}$('#clist').innerHTML='';(m.chat||[]).forEach(c=>addChat(c,true));try{history.replaceState(null,'','?room='+code)}catch(e){}ls.set('cr_last',code);return}
  if(m.t==='state'){const prev=S;S=m.s;skew=Date.now()-S.now;if(mode)render(prev);return}
  if(m.t==='chat'){addChat(m.m);return}
  if(m.t==='throw'){animThrow(m);return}
- if(m.t==='err'){toast(m.msg||'Error');if(m.code==='noroom'&&mode==='online'){exitRoom()}return}
+ if(m.t==='err'){if(ldOn&&ldKind!=='boot')hideLoader();toast(m.msg||'Error');if(m.code==='noroom'&&mode==='online'){exitRoom()}return}
 }
 /* offline practice: same Room engine running in the page */
 function lflush(){const r=local&&local.room;if(r&&r.dirty){r.dirty=false;onMsg({t:'state',s:r.view(me)})}}
@@ -444,24 +487,28 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.query
 $('#rotok').onclick=()=>document.body.classList.add('rotok');
 const qcode=(()=>{try{const u=new URLSearchParams(location.search).get('room')||location.hash.slice(1);return/^[A-Za-z0-9]{5}$/.test(u||'')?u.toUpperCase():''}catch(e){return''}})();
 if(qcode){$('#f-code').value=qcode;document.querySelector('[data-tab=join]').click()}
+$('#f-bl').onchange=()=>{const[a,b]=$('#f-bl').value.split(',').map(Number);$('#f-sb').value=a;$('#f-bb').value=b;$('#f-min').value=b*40;$('#f-max').value=b*200;moreSum()};
+function moreSum(){$('#moresum').textContent=`Buy-in ${fmt($('#f-min').value)}–${fmt($('#f-max').value)} · ${+$('#f-timer').value?$('#f-timer').value+'s timer':'no timer'}`}
+['#f-sb','#f-bb','#f-min','#f-max','#f-timer'].forEach(id=>$(id).addEventListener('input',moreSum));moreSum();
 function readCfg(){const n=id=>+$(id).value;return E.cleanCfg({v:$('#f-v').value,seats:+$('#f-seats').value,sb:n('#f-sb'),bb:n('#f-bb'),min:n('#f-min'),max:n('#f-max'),timer:n('#f-timer'),mix:$('#f-mix').checked})}
 function needName(){const v=$('#f-name').value.trim();if(!v){toast('Pehle apna naam daalo');$('#f-name').focus();return false}ls.set('cr_name',myName());wsend({t:'name',name:myName()});return true}
 $('#b-practice').onclick=()=>{
- if(!needName())return;const cfg=readCfg();mode='local';me='you';code=null;
+ if(!needName())return;showLoader('Cards shuffle ho rahe hain…','Bots table pe baith rahe hain','practice');setLoader(null,null,30);setTimeout(()=>{setLoader(null,null,100);startPractice();hideLoader(350)},700)};
+function startPractice(){const cfg=readCfg();mode='local';me='you';code=null;
  const room=new E.Room('PRACTICE',cfg,me);room.emit=(t,p)=>onMsg(Object.assign({t},p));room.connect(me,myName());local={room,timer:setInterval(()=>{room.tick(Date.now());lflush()},250)};
  room.handle(me,{t:'sit',seat:0,amt:cfg.max});for(let i=1;i<cfg.seats;i++)room.handle(me,{t:'bot',seat:i});room.handle(me,{t:'deal'});
  $('#clist').innerHTML='';addChat({pid:'sys',name:'',text:'Practice table — bots ke saath. Chat aur throw yahan bhi try kar sakte ho.',sys:1},true);enter();lflush();
-};
-$('#b-create').onclick=()=>{if(!needName())return;if(!canNet)return toast('Online ke liye game ko server pe chalana hoga — README dekho');if(!wsOK){want={t:'create',cfg:readCfg()};return toast('Server jagte hi aapka room apne aap ban jayega…')}want=null;wsend({t:'create',cfg:readCfg()})};
+}
+$('#b-create').onclick=()=>{if(!needName())return;if(!canNet)return toast('Online ke liye game ko server pe chalana hoga — README dekho');showLoader('Room bana rahe hain…','','create',true);if(!wsOK){want={t:'create',cfg:readCfg()};return}want=null;wsend({t:'create',cfg:readCfg()})};
 $('#b-join').onclick=()=>doJoin($('#f-code').value);
 $('#f-code').onkeydown=e=>{if(e.key==='Enter')doJoin($('#f-code').value)};
-function doJoin(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5)return toast('5 letter ka code daalo');if(!needName())return;if(!wsOK){want={t:'join',code:c};return toast('Server jagte hi aap room mein pahunch jaoge…')}wsend({t:'join',code:c})}
+function doJoin(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5)return toast('5 letter ka code daalo');if(!needName())return;showLoader('Room '+c+' dhoondh rahe hain…','','join',true);if(!wsOK){want={t:'join',code:c};return}wsend({t:'join',code:c})}
 
 /* ================= SCREENS ================= */
-function enter(){$('#lobby').hidden=true;$('#game').hidden=false;document.body.classList.add('ingame');$('#bg b').style.opacity=.35;
+function enter(){$('#lobby').hidden=true;const G_=$('#game');G_.classList.add('enter');G_.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>G_.classList.remove('enter')));document.body.classList.add('ingame');$('#bg b').style.opacity=.35;
  $('#codechip').hidden=mode!=='online';$('#codetxt').textContent=code||'';barKey='';prevHand=-1;spotFor='';$('#fx').innerHTML='';sched();if(SND.mus)musicOn()}
 function exitRoom(){if(mode==='online'){wsend({t:'leaveRoom'})}if(local){clearInterval(local.timer);local=null}mode=null;S=null;code=null;
- $('#game').hidden=true;$('#lobby').hidden=false;document.body.classList.remove('ingame');$('#bg b').style.opacity=1;closeM();closeChat();musicOff();try{history.replaceState(null,'',location.pathname)}catch(e){}}
+ $('#game').hidden=true;const L_=$('#lobby');L_.classList.add('leave');L_.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>L_.classList.remove('leave')));document.body.classList.remove('ingame');$('#bg b').style.opacity=1;closeM();closeChat();musicOff();try{history.replaceState(null,'',location.pathname)}catch(e){}}
 const sched=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;render(null)})};
 const mySeat=()=>S?S.seats.findIndex(s=>s&&s.pid===me):-1;
 const isAdmin=()=>S&&(mode==='local'||S.admin===me);
@@ -744,8 +791,11 @@ $('#b-fs').onclick=()=>{try{const p=document.documentElement.requestFullscreen?.
 $('#b-exit').onclick=()=>confirmM('Table chhodna hai?',mySeat()>=0?'Aapke chips ledger mein cash-out ho jayenge.':'Lobby pe wapas jaoge.',()=>{if(mySeat()>=0)send({t:'leave'});setTimeout(exitRoom,mode==='online'?300:0)});
 window.addEventListener('resize',sched);
 
+$('#ldcancel').onclick=()=>{want=null;hideLoader();if(mode==='online'&&!S){mode=null}};
 connect();
-if(qcode&&ls.get('cr_name')){want={t:'join',code:qcode}}
+if(qcode&&ls.get('cr_name')){want={t:'join',code:qcode};setTimeout(()=>{if(want&&!wsOK)showLoader('Room '+qcode+' join kar rahe hain…','','join',true)},50)}
+{const t0=Date.now();setLoader('Table saja rahe hain…',null,40);const done=()=>{if(ldKind!=='boot')return;setLoader(null,null,100);hideLoader(Math.max(0,800-(Date.now()-t0)))};
+ Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,2500))]).then(()=>{setLoader(null,null,80);setTimeout(done,250)})}
 }
 </script>
 </body>
