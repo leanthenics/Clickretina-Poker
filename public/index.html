@@ -87,12 +87,19 @@ details.more summary small{color:var(--mute);font-weight:600;margin-left:auto}de
 #loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(22,26,66,.97),rgba(3,4,12,.99));transition:opacity .4s}
 #loader.out{opacity:0;pointer-events:none}
 .ld{display:grid;justify-items:center;gap:12px;text-align:center;padding:20px;perspective:400px}
-.ldchip{width:clamp(56px,12vh,86px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffcb52 0 34%,#fff 35% 40%,#ffcb52 41% 60%,transparent 61%),repeating-conic-gradient(#e0263a 0 22deg,#f4efe3 22deg 38deg);box-shadow:0 0 40px rgba(255,203,82,.5),0 0 80px rgba(41,231,255,.25);animation:coin 1.2s linear infinite}
-@keyframes coin{to{transform:rotateY(360deg)}}
+#loader{transition:opacity .7s ease}
+#ldrain{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.rc,.sc{position:absolute;border-radius:50%;background:radial-gradient(circle,var(--k) 0 33%,#f4efe3 34% 39%,var(--k) 40% 58%,transparent 59%),repeating-conic-gradient(var(--k) 0 22deg,#f4efe3 22deg 38deg)}
+.rc{left:0;top:0;width:var(--s);height:var(--s);box-shadow:0 0 18px color-mix(in srgb,var(--k) 60%,transparent)}
+.ld{position:relative;z-index:1}
+.ldstack{position:relative;width:120px;height:clamp(90px,20vh,140px)}
+.ldstack::after{content:"";position:absolute;left:10px;right:10px;bottom:-14px;height:22px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,203,82,.45),transparent 70%);filter:blur(4px)}
+.sc{left:22px;width:76px;height:76px;transform:scaleY(.34);transform-origin:50% 100%;box-shadow:0 18px 0 var(--d),0 26px 18px rgba(0,0,0,.45)}
 .ldlogo{font:900 clamp(20px,4vw,34px) Orbitron;letter-spacing:3px;background:linear-gradient(92deg,#29e7ff,#ff3dbb,#ffcb52);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ldtxt{font:700 clamp(16px,2.6vh,20px) Rajdhani;color:#fff;min-height:1.3em}
+.ldtxt{font:700 clamp(16px,2.6vh,20px) Rajdhani;color:#fff;min-height:1.3em;animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.6}}
 .ldbar{width:min(320px,70vw);height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
-.ldbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#29e7ff,#ff3dbb,#ffcb52);border-radius:6px;transition:width .5s ease}
+.ldbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#29e7ff,#ff3dbb,#ffcb52);border-radius:6px;transition:width 1.4s cubic-bezier(.4,0,.2,1);box-shadow:0 0 10px rgba(255,61,187,.6)}
 .ldbar.ind i{width:30%;animation:ind 1.1s ease-in-out infinite}
 @keyframes ind{from{transform:translateX(-110%)}to{transform:translateX(350%)}}
 .ldsub{font-size:14px;color:var(--mute);max-width:42ch;min-height:1.2em}
@@ -274,7 +281,7 @@ th{font-weight:700;color:var(--mute);font-size:13px}
 </head>
 <body>
 <div id="bg"><i></i><i></i><i></i><b></b></div>
-<div id="loader" role="status" aria-live="polite"><div class="ld"><div class="ldchip"></div><div class="ldlogo">CLICKRETINA</div><div class="ldtxt" id="ldtxt">Table saja rahe hain…</div><div class="ldbar ind" id="ldbar"><i id="ldfill"></i></div><div class="ldsub" id="ldsub">Powered by LAUNCHIGO</div><button class="ghost" id="ldcancel" hidden>Cancel</button></div></div>
+<div id="loader" role="status" aria-live="polite"><div id="ldrain"></div><div class="ld"><div class="ldstack" id="ldstack"></div><div class="ldlogo">CLICKRETINA</div><div class="ldtxt" id="ldtxt">Table saja rahe hain…</div><div class="ldbar ind" id="ldbar"><i id="ldfill"></i></div><div class="ldsub" id="ldsub">Powered by LAUNCHIGO</div><button class="ghost" id="ldcancel" hidden>Cancel</button></div></div>
 <div id="rot"><div>
 <svg viewBox="0 0 100 100" fill="none" stroke="#29e7ff" stroke-width="4" stroke-linecap="round"><rect x="32" y="14" width="36" height="62" rx="6"/><path d="M20 84a40 40 0 0 0 60 0"/><path d="M74 78l6 6 6-8"/></svg>
 <h2 style="font:800 22px Orbitron;margin:0">Phone ko landscape mein ghumao</h2>
@@ -371,10 +378,24 @@ let prevHand=-1,prevBoard=0,flipDone=-1,spotFor='',local=null;
 let token=ls.get('cr_token');if(!token||token.length<16){const a=new Uint8Array(16);crypto.getRandomValues(a);token=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');ls.set('cr_token',token)}
 
 /* loader */
-let ldOn=true,ldKind='boot';
-function showLoader(txt,sub,kind,cancel){ldOn=true;ldKind=kind||'';const L=$('#loader');L.classList.remove('out');L.hidden=false;$('#ldtxt').textContent=txt;$('#ldsub').innerHTML=sub||'';$('#ldbar').classList.add('ind');$('#ldfill').style.width='';$('#ldcancel').hidden=!cancel}
+let ldOn=true,ldKind='boot',ldT0=Date.now(),ldHideT=null;
+const LDC=[['#e0263a','#8a1020'],['#2563eb','#173d8f'],['#16a34a','#0d5e2b'],['#1f2433','#0a0c14'],['#7c3aed','#4a1f94'],['#f59e0b','#9a5f06']];
+const CHIP=()=>LDC[(Math.random()*LDC.length)|0];
+let rainT=null,stackT=null,stackN=0;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function ldAnimStart(){if(RM||rainT)return;const rain=$('#ldrain'),st=$('#ldstack');
+ rainT=setInterval(()=>{if(rain.children.length>40)return;const c=document.createElement('i'),[k]=CHIP(),sz=18+Math.random()*34,x=Math.random()*innerWidth,dur=1800+Math.random()*2200,depth=sz/52;
+  c.className='rc';c.style.setProperty('--k',k);c.style.setProperty('--s',sz+'px');c.style.opacity=(.35+depth*.6).toFixed(2);c.style.filter=depth<.6?'blur(1.5px)':'';rain.appendChild(c);
+  const rx=360+Math.random()*720,rz=(Math.random()-.5)*360,dx=(Math.random()-.5)*80;
+  c.animate([{transform:`translate(${x}px,-60px) rotateX(0) rotateZ(0)`},{transform:`translate(${x+dx}px,${innerHeight+60}px) rotateX(${rx}deg) rotateZ(${rz}deg)`}],{duration:dur,easing:'cubic-bezier(.45,.05,.75,.95)'}).onfinish=()=>c.remove()},110);
+ const drop=()=>{if(!ldOn)return;if(stackN>=9){[...st.children].forEach((c,i)=>c.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:`${(i%2?1:-1)*40}px 20px`}],{duration:500,delay:i*30,fill:'forwards'}));setTimeout(()=>{st.innerHTML='';stackN=0},800);stackT=setTimeout(drop,1000);return}
+  const c=document.createElement('i'),[k,d]=CHIP();c.className='sc';c.style.setProperty('--k',k);c.style.setProperty('--d',d);c.style.bottom=(stackN*9+14)+'px';c.style.zIndex=stackN;st.appendChild(c);stackN++;
+  c.animate([{translate:`${(Math.random()-.5)*30}px -55vh`,opacity:0},{opacity:1,offset:.15},{translate:'0 3px',offset:.78,easing:'ease-out'},{translate:'0 -7px',offset:.88},{translate:'0 0'}],{duration:620,easing:'cubic-bezier(.55,0,.9,.5)'});
+  stackT=setTimeout(drop,330)};drop()}
+function ldAnimStop(){clearInterval(rainT);rainT=null;clearTimeout(stackT);stackT=null;setTimeout(()=>{if(!ldOn){$('#ldrain').innerHTML='';$('#ldstack').innerHTML='';stackN=0}},800)}
+function showLoader(txt,sub,kind,cancel){clearTimeout(ldHideT);ldOn=true;ldKind=kind||'';ldT0=Date.now();const L=$('#loader');L.classList.remove('out');L.hidden=false;$('#ldtxt').textContent=txt;$('#ldsub').innerHTML=sub||'';$('#ldbar').classList.add('ind');$('#ldfill').style.width='';$('#ldcancel').hidden=!cancel;ldAnimStart()}
 function setLoader(txt,sub,pct){if(!ldOn)return;if(txt)$('#ldtxt').textContent=txt;if(sub!=null)$('#ldsub').innerHTML=sub;if(pct!=null){$('#ldbar').classList.remove('ind');$('#ldfill').style.width=Math.min(100,pct)+'%'}}
-function hideLoader(delay=0){setTimeout(()=>{ldOn=false;ldKind='';$('#loader').classList.add('out')},delay)}
+function hideLoader(delay=0,force){const min=force?0:(ldKind==='boot'?2600:1800),wait=Math.max(delay,min-(Date.now()-ldT0));clearTimeout(ldHideT);ldHideT=setTimeout(()=>{ldOn=false;ldKind='';$('#loader').classList.add('out');ldAnimStop()},wait)}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
 function myName(){return E.cleanName($('#f-name').value||ls.get('cr_name')||'Player')}
 function cardHTML(c,cls='',st=''){if(c===null||c===undefined)return`<div class="card back ${cls}" ${st}></div>`;c=c|0;const r='23456789TJQKA'[c>>2]||'?',s=c&3,S_='♠♥♦♣'[s];return`<div class="card ${s===1||s===2?'red':''} ${cls}" ${st}><span class="r">${r==='T'?'10':r}<i>${S_}</i></span><span class="s">${S_}</span></div>`}
@@ -467,13 +488,13 @@ function connect(){
 function wsend(m){if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))}
 function send(m){if(mode==='local'){local.room.handle(me,m);lflush();return}wsend(m)}
 function onMsg(m){
- if(m.t==='hello'){me=m.pid;wsOK=true;stopWake();if(ldOn&&ldKind==='re'){hideLoader(200)}if(ldOn&&(ldKind==='create'||ldKind==='join'))setLoader(ldKind==='create'?'Room bana rahe hain…':'Room dhoondh rahe hain…','',95);netStatus(true,'Server online — room banao ya code se join karo');
+ if(m.t==='hello'){me=m.pid;wsOK=true;stopWake();if(ldOn&&ldKind==='re'){hideLoader(200,true)}if(ldOn&&(ldKind==='create'||ldKind==='join'))setLoader(ldKind==='create'?'Room bana rahe hain…':'Room dhoondh rahe hain…','',95);netStatus(true,'Server online — room banao ya code se join karo');
   if(mode==='online'&&code)wsend({t:'join',code});else if(want){wsend(want);want=null}return}
- if(m.t==='joined'){code=m.code;if(ldOn&&ldKind!=='boot'){setLoader('Table pe le ja rahe hain…','',100);hideLoader(450)}if(mode!=='online'){mode='online';enter()}$('#clist').innerHTML='';(m.chat||[]).forEach(c=>addChat(c,true));try{history.replaceState(null,'','?room='+code)}catch(e){}ls.set('cr_last',code);return}
+ if(m.t==='joined'){code=m.code;if(ldOn&&ldKind!=='boot'){setLoader('Table pe le ja rahe hain…','',100);hideLoader(900)}if(mode!=='online'){mode='online';enter()}$('#clist').innerHTML='';(m.chat||[]).forEach(c=>addChat(c,true));try{history.replaceState(null,'','?room='+code)}catch(e){}ls.set('cr_last',code);return}
  if(m.t==='state'){const prev=S;S=m.s;skew=Date.now()-S.now;if(mode)render(prev);return}
  if(m.t==='chat'){addChat(m.m);return}
  if(m.t==='throw'){animThrow(m);return}
- if(m.t==='err'){if(ldOn&&ldKind!=='boot')hideLoader();toast(m.msg||'Error');if(m.code==='noroom'&&mode==='online'){exitRoom()}return}
+ if(m.t==='err'){if(ldOn&&ldKind!=='boot')hideLoader(0,true);toast(m.msg||'Error');if(m.code==='noroom'&&mode==='online'){exitRoom()}return}
 }
 /* offline practice: same Room engine running in the page */
 function lflush(){const r=local&&local.room;if(r&&r.dirty){r.dirty=false;onMsg({t:'state',s:r.view(me)})}}
@@ -493,7 +514,7 @@ function moreSum(){$('#moresum').textContent=`Buy-in ${fmt($('#f-min').value)}�
 function readCfg(){const n=id=>+$(id).value;return E.cleanCfg({v:$('#f-v').value,seats:+$('#f-seats').value,sb:n('#f-sb'),bb:n('#f-bb'),min:n('#f-min'),max:n('#f-max'),timer:n('#f-timer'),mix:$('#f-mix').checked})}
 function needName(){const v=$('#f-name').value.trim();if(!v){toast('Pehle apna naam daalo');$('#f-name').focus();return false}ls.set('cr_name',myName());wsend({t:'name',name:myName()});return true}
 $('#b-practice').onclick=()=>{
- if(!needName())return;showLoader('Cards shuffle ho rahe hain…','Bots table pe baith rahe hain','practice');setLoader(null,null,30);setTimeout(()=>{setLoader(null,null,100);startPractice();hideLoader(350)},700)};
+ if(!needName())return;showLoader('Cards shuffle ho rahe hain…','Bots table pe baith rahe hain','practice');setTimeout(()=>setLoader(null,null,45),60);setTimeout(()=>setLoader('Chips gin rahe hain…',null,80),800);setTimeout(()=>{setLoader('Table taiyaar!',null,100);startPractice();hideLoader(600)},1500)};
 function startPractice(){const cfg=readCfg();mode='local';me='you';code=null;
  const room=new E.Room('PRACTICE',cfg,me);room.emit=(t,p)=>onMsg(Object.assign({t},p));room.connect(me,myName());local={room,timer:setInterval(()=>{room.tick(Date.now());lflush()},250)};
  room.handle(me,{t:'sit',seat:0,amt:cfg.max});for(let i=1;i<cfg.seats;i++)room.handle(me,{t:'bot',seat:i});room.handle(me,{t:'deal'});
@@ -791,11 +812,12 @@ $('#b-fs').onclick=()=>{try{const p=document.documentElement.requestFullscreen?.
 $('#b-exit').onclick=()=>confirmM('Table chhodna hai?',mySeat()>=0?'Aapke chips ledger mein cash-out ho jayenge.':'Lobby pe wapas jaoge.',()=>{if(mySeat()>=0)send({t:'leave'});setTimeout(exitRoom,mode==='online'?300:0)});
 window.addEventListener('resize',sched);
 
-$('#ldcancel').onclick=()=>{want=null;hideLoader();if(mode==='online'&&!S){mode=null}};
+$('#ldcancel').onclick=()=>{want=null;hideLoader(0,true);if(mode==='online'&&!S){mode=null}};
 connect();
 if(qcode&&ls.get('cr_name')){want={t:'join',code:qcode};setTimeout(()=>{if(want&&!wsOK)showLoader('Room '+qcode+' join kar rahe hain…','','join',true)},50)}
-{const t0=Date.now();setLoader('Table saja rahe hain…',null,40);const done=()=>{if(ldKind!=='boot')return;setLoader(null,null,100);hideLoader(Math.max(0,800-(Date.now()-t0)))};
- Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,2500))]).then(()=>{setLoader(null,null,80);setTimeout(done,250)})}
+ldAnimStart();setTimeout(()=>setLoader(null,null,35),80);setTimeout(()=>{if(ldKind==='boot')setLoader('Chips saja rahe hain…',null,65)},900);
+{const done=()=>{if(ldKind!=='boot')return;setLoader('Welcome!',null,100);hideLoader(900)};
+ Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,3000))]).then(()=>setTimeout(done,1500))}
 }
 </script>
 </body>
